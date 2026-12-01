@@ -1,0 +1,635 @@
+{
+ "note": "Pronunciations used in the Afghanistan review video. IPA is what the narrator is given (Kokoro, en-us voice af_heart), aiming at the Dari or Pashto pronunciation. The voice has no uvular q, so q is given as k; Pashto retroflex sh (ʂ) is given as ʃ, which is also a common Pashto pronunciation. 'on_screen' marks words shown in a Say it box.",
+ "words": {
+  "Afghanistan": {
+   "ipa": "æfɣˌɑːnɪstˈɑːn",
+   "respelling": "af-ghaa-nis-TAAN",
+   "source": "Wiktionary, Dari افغانستان [afɣɒːnɪsˈtɒːn]",
+   "on_screen": true
+  },
+  "Afghan": {
+   "ipa": "æfɣˈɑːn",
+   "respelling": "af-GHAAN",
+   "source": "Wiktionary, Dari/Pashto افغان [afˈɣɒːn]",
+   "on_screen": false
+  },
+  "Afghans": {
+   "ipa": "æfɣˈɑːnz",
+   "respelling": "af-GHAANZ",
+   "source": "as Afghan, English plural",
+   "on_screen": false
+  },
+  "Kabul": {
+   "ipa": "kɑːbˈʊl",
+   "respelling": "kaa-BUL",
+   "source": "Wiktionary, Dari کابل [kɒːˈbʊl]",
+   "on_screen": true
+  },
+  "Kabuli": {
+   "ipa": "kɑːbʊlˈiː",
+   "respelling": "kaa-bu-LEE",
+   "source": "Dari کابلی",
+   "on_screen": false
+  },
+  "Kandahar": {
+   "ipa": "kˌændəhˈɑːɾ",
+   "respelling": "kan-duh-HAAR",
+   "source": "Wikipedia, Pashto [kandaˈhɑr]",
+   "on_screen": true
+  },
+  "Herat": {
+   "ipa": "hɛɾˈɑːt",
+   "respelling": "heh-RAAT",
+   "source": "Wikipedia, Dari [häˈɾɑːt]",
+   "on_screen": true
+  },
+  "Mazar-i-Sharif": {
+   "ipa": "mɐzˈɑːɾi ʃɐɾˈiːf",
+   "respelling": "muh-ZAA-ree shuh-REEF",
+   "source": "Wikipedia, Dari [mäˈzɑːɾɪ ʃäˈɾiːf]",
+   "on_screen": true
+  },
+  "Balkh": {
+   "ipa": "bˈælx",
+   "respelling": "BALKH",
+   "source": "Wikipedia, Dari [bälx]",
+   "on_screen": false
+  },
+  "Bamiyan": {
+   "ipa": "bˌɑːmijˈɑːn",
+   "respelling": "baa-mee-YAAN",
+   "source": "Wikipedia, Dari [bɒːmiˈjɒːn]",
+   "on_screen": true
+  },
+  "Band-e Amir": {
+   "ipa": "bˈænde ɑːmˈiːɾ",
+   "respelling": "BAN-deh aa-MEER",
+   "source": "Dari بند امیر",
+   "on_screen": false
+  },
+  "Jam": {
+   "ipa": "ʤˈɑːm",
+   "respelling": "JAAM",
+   "source": "Dari جام",
+   "on_screen": false
+  },
+  "Hindu Kush": {
+   "ipa": "hˈɪnduː kˈʊʃ",
+   "respelling": "HIN-doo KUSH",
+   "source": "Wikipedia, Dari [hinduː kuʃ]",
+   "on_screen": true
+  },
+  "Pamir": {
+   "ipa": "pɑːmˈiːɾ",
+   "respelling": "paa-MEER",
+   "source": "Dari پامیر",
+   "on_screen": false
+  },
+  "Wakhan": {
+   "ipa": "wɑːxˈɑːn",
+   "respelling": "waa-KHAAN",
+   "source": "Wikipedia, Dari واخان [wɒːˈxɒːn]",
+   "on_screen": true
+  },
+  "Wakhi": {
+   "ipa": "wˈɑːxi",
+   "respelling": "WAA-khee",
+   "source": "Wikipedia, Wakhi [wɑxi]",
+   "on_screen": false
+  },
+  "Panjshir": {
+   "ipa": "pˌænʤʃˈiːɾ",
+   "respelling": "panj-SHEER",
+   "source": "Wikipedia, Dari پنجشیر [pandʒˈʃiːɾ]",
+   "on_screen": false
+  },
+  "Salang": {
+   "ipa": "sɑːlˈæŋ",
+   "respelling": "saa-LANG",
+   "source": "Dari سالنگ",
+   "on_screen": false
+  },
+  "Amu Darya": {
+   "ipa": "ˈɑːmuː dˈæɾjɑː",
+   "respelling": "AA-moo DAR-yaa",
+   "source": "Wikipedia, Persian آمودریا [ɒːmuː dæɾjɒː]",
+   "on_screen": true
+  },
+  "Helmand": {
+   "ipa": "hɛlmˈænd",
+   "respelling": "hel-MAND",
+   "source": "Pashto هلمند [hɪlˈmand]",
+   "on_screen": false
+  },
+  "Harirud": {
+   "ipa": "hɐɾiːɾˈuːd",
+   "respelling": "huh-ree-ROOD",
+   "source": "Dari هریرود",
+   "on_screen": false
+  },
+  "Registan": {
+   "ipa": "ɾˌɛɡɪstˈɑːn",
+   "respelling": "reg-is-TAAN",
+   "source": "Dari ریگستان",
+   "on_screen": false
+  },
+  "Dasht-e Margo": {
+   "ipa": "dˈæʃte mˈɑːɾɡoː",
+   "respelling": "DASH-teh MAAR-goh",
+   "source": "Dari دشت مارگو",
+   "on_screen": false
+  },
+  "Badakhshan": {
+   "ipa": "bɐdɐxʃˈɑːn",
+   "respelling": "buh-dukh-SHAAN",
+   "source": "Wikipedia, Dari [bædæxˈʃɒːn]",
+   "on_screen": false
+  },
+  "Kunar": {
+   "ipa": "kunˈɑːɾ",
+   "respelling": "koo-NAAR",
+   "source": "Pashto کونړ [kuˈnəɽ]",
+   "on_screen": false
+  },
+  "Nangarhar": {
+   "ipa": "nˌæŋɡɐɾhˈɑːɾ",
+   "respelling": "nan-gar-HAAR",
+   "source": "Pashto ننګرهار",
+   "on_screen": false
+  },
+  "Ghazni": {
+   "ipa": "ɣɐznˈiː",
+   "respelling": "ghaz-NEE",
+   "source": "Wikipedia, Dari/Pashto [ɣazˈni]",
+   "on_screen": false
+  },
+  "Nuristan": {
+   "ipa": "nˌuːɾɪstˈɑːn",
+   "respelling": "noo-ris-TAAN",
+   "source": "Dari نورستان",
+   "on_screen": false
+  },
+  "Nuristanis": {
+   "ipa": "nˌuːɾɪstˈɑːniz",
+   "respelling": "noo-ris-TAA-neez",
+   "source": "Dari نورستانی",
+   "on_screen": false
+  },
+  "Pashtun": {
+   "ipa": "pəʃtˈuːn",
+   "respelling": "push-TOON",
+   "source": "Wikipedia, Pashto [pəʂ.tun], [pəʃ.tun] in many dialects",
+   "on_screen": false
+  },
+  "Pashtuns": {
+   "ipa": "pəʃtˈuːnz",
+   "respelling": "push-TOONZ",
+   "source": "as Pashtun",
+   "on_screen": true
+  },
+  "Pashto": {
+   "ipa": "pəʃtˈoː",
+   "respelling": "push-TOH",
+   "source": "Wikipedia, Pashto پښتو [pəʂˈto]",
+   "on_screen": true
+  },
+  "Dari": {
+   "ipa": "dɑːɾˈiː",
+   "respelling": "daa-REE",
+   "source": "Wikipedia, Dari دری [dæˈɾiː]",
+   "on_screen": true
+  },
+  "Tajik": {
+   "ipa": "tɑːʤˈiːk",
+   "respelling": "taa-JEEK",
+   "source": "Wikipedia, Dari تاجیک [tɒːˈdʒiːk]",
+   "on_screen": false
+  },
+  "Tajiks": {
+   "ipa": "tɑːʤˈiːks",
+   "respelling": "taa-JEEKS",
+   "source": "as Tajik",
+   "on_screen": true
+  },
+  "Hazara": {
+   "ipa": "hˌɑːzɑːɾˈɑː",
+   "respelling": "haa-zaa-RAA",
+   "source": "Wikipedia, Dari هزاره [hɒːzɒːˈɾa]",
+   "on_screen": false
+  },
+  "Hazaras": {
+   "ipa": "hˌɑːzɑːɾˈɑːz",
+   "respelling": "haa-zaa-RAAZ",
+   "source": "as Hazara",
+   "on_screen": true
+  },
+  "Hazarajat": {
+   "ipa": "hˌɑːzɑːɾɑːʤˈɑːt",
+   "respelling": "haa-zaa-raa-JAAT",
+   "source": "Dari هزاره‌جات",
+   "on_screen": true
+  },
+  "Hazaragi": {
+   "ipa": "hˌɑːzɑːɾɑːɡˈiː",
+   "respelling": "haa-zaa-raa-GEE",
+   "source": "Dari هزارگی",
+   "on_screen": false
+  },
+  "Uzbeks": {
+   "ipa": "ʊzbˈɛks",
+   "respelling": "ooz-BEKS",
+   "source": "as Uzbek",
+   "on_screen": true
+  },
+  "Turkmens": {
+   "ipa": "tʊɾkmˈɛnz",
+   "respelling": "toork-MENZ",
+   "source": "Dari ترکمن [tuɾkˈman]",
+   "on_screen": false
+  },
+  "Aimaq": {
+   "ipa": "ˌaɪmˈɑːk",
+   "respelling": "eye-MAAK",
+   "source": "Dari ایماق [ajˈmɒːq]",
+   "on_screen": false
+  },
+  "Baloch": {
+   "ipa": "bɐlˈoːʧ",
+   "respelling": "buh-LOHCH",
+   "source": "Wikipedia, Balochi [bəˈloːtʃ]",
+   "on_screen": false
+  },
+  "Pashai": {
+   "ipa": "pɑːʃˈɑːi",
+   "respelling": "paa-SHAA-ee",
+   "source": "Dari پشه‌ای",
+   "on_screen": false
+  },
+  "Kyrgyz": {
+   "ipa": "kɨɾɣˈɨz",
+   "respelling": "kir-GHIZ",
+   "source": "Wikipedia, Kyrgyz [qɯɾʁɯz]",
+   "on_screen": false
+  },
+  "Kuchi": {
+   "ipa": "kuːʧˈiː",
+   "respelling": "koo-CHEE",
+   "source": "Dari/Pashto کوچی [kuːˈtʃiː]",
+   "on_screen": true
+  },
+  "Durrani": {
+   "ipa": "dʊɾɑːnˈiː",
+   "respelling": "doo-raa-NEE",
+   "source": "Pashto دراني [durɑˈni]",
+   "on_screen": false
+  },
+  "Ghilzai": {
+   "ipa": "ɣɪlzˈaɪ",
+   "respelling": "ghil-ZAI",
+   "source": "Pashto غلجي / Ghilzai",
+   "on_screen": false
+  },
+  "Pashtunwali": {
+   "ipa": "pəʃtˌuːnwɑːlˈiː",
+   "respelling": "push-toon-waa-LEE",
+   "source": "Pashto پښتونولي [pəʂtunwaˈli]",
+   "on_screen": true
+  },
+  "jirga": {
+   "ipa": "ʤˈɪɾɡɐ",
+   "respelling": "JIR-guh",
+   "source": "Pashto جرګه [ˈdʒirɡa]",
+   "on_screen": true
+  },
+  "Taliban": {
+   "ipa": "tˌɑːlɪbˈɑːn",
+   "respelling": "taa-li-BAAN",
+   "source": "Pashto/Dari طالبان [t̪ɑːliˈbɑːn]",
+   "on_screen": true
+  },
+  "mujahideen": {
+   "ipa": "muʤˌɑːhɪdˈiːn",
+   "respelling": "moo-jaa-hi-DEEN",
+   "source": "Dari مجاهدین",
+   "on_screen": false
+  },
+  "Ahmad Shah": {
+   "ipa": "ˈæhmæd ʃˈɑː",
+   "respelling": "AH-mad SHAA",
+   "source": "Dari/Pashto احمد شاه",
+   "on_screen": false
+  },
+  "Baba": {
+   "ipa": "bˈɑːbɑː",
+   "respelling": "BAA-baa",
+   "source": "Pashto بابا",
+   "on_screen": false
+  },
+  "Babur": {
+   "ipa": "bɑːbˈʊɾ",
+   "respelling": "baa-BOOR",
+   "source": "Dari بابر [bɒːˈbuɾ]",
+   "on_screen": false
+  },
+  "Amanullah": {
+   "ipa": "ɑːmˌɑːnʊlˈɑː",
+   "respelling": "aa-maa-nul-LAA",
+   "source": "Dari امان‌الله",
+   "on_screen": false
+  },
+  "Zahir Shah": {
+   "ipa": "zɑːhˈiːɾ ʃˈɑː",
+   "respelling": "zaa-HEER SHAA",
+   "source": "Dari ظاهر شاه",
+   "on_screen": false
+  },
+  "Daoud": {
+   "ipa": "dɑːwˈuːd",
+   "respelling": "daa-OOD",
+   "source": "Dari داوود",
+   "on_screen": false
+  },
+  "Darul Aman": {
+   "ipa": "dˌɑːɾʊl ɑːmˈɑːn",
+   "respelling": "daa-rul aa-MAAN",
+   "source": "Dari دارالامان",
+   "on_screen": false
+  },
+  "Hibatullah Akhundzada": {
+   "ipa": "hˌɪbɐtʊlˈɑː ɐxˌʊndzɑːdˈɑː",
+   "respelling": "hi-buh-tul-LAA ukh-oond-zaa-DAA",
+   "source": "Pashto هبت الله آخندزاده",
+   "on_screen": true
+  },
+  "Mohammad Hassan Akhund": {
+   "ipa": "mʊhˈæmæd hɐsˈæn ɐxˈʊnd",
+   "respelling": "mu-HAM-mad huh-SAN ukh-OOND",
+   "source": "Pashto محمد حسن آخوند",
+   "on_screen": false
+  },
+  "afghani": {
+   "ipa": "æfɣɑːnˈiː",
+   "respelling": "af-ghaa-NEE",
+   "source": "Dari افغانی",
+   "on_screen": true
+  },
+  "Ai-Khanoum": {
+   "ipa": "ˈaɪ xɑːnˈʊm",
+   "respelling": "EYE khaa-NOOM",
+   "source": "Uzbek/Dari آی خانم [aj xɒːnum]",
+   "on_screen": false
+  },
+  "Kushan": {
+   "ipa": "kʊʃˈɑːn",
+   "respelling": "ku-SHAAN",
+   "source": "Dari کوشان",
+   "on_screen": false
+  },
+  "Ghaznavid": {
+   "ipa": "ɣɐznˈɑːwɪd",
+   "respelling": "ghaz-NAA-wid",
+   "source": "from Ghazni",
+   "on_screen": false
+  },
+  "Ghurids": {
+   "ipa": "ɣˈʊɾɪdz",
+   "respelling": "GHOO-ridz",
+   "source": "Dari غوری",
+   "on_screen": false
+  },
+  "karez": {
+   "ipa": "kɑːɾˈɛz",
+   "respelling": "kaa-REZ",
+   "source": "Dari کاریز [kɒːˈɾeːz]",
+   "on_screen": false
+  },
+  "Behzad": {
+   "ipa": "bɛhzˈɑːd",
+   "respelling": "beh-ZAAD",
+   "source": "Persian بهزاد [behˈzɒːd]",
+   "on_screen": false
+  },
+  "Jami": {
+   "ipa": "ʤɑːmˈiː",
+   "respelling": "jaa-MEE",
+   "source": "Persian جامی [dʒɒːˈmiː]",
+   "on_screen": false
+  },
+  "Musalla": {
+   "ipa": "mʊsɐlˈɑː",
+   "respelling": "mu-sul-LAA",
+   "source": "Dari مصلی",
+   "on_screen": false
+  },
+  "Massoud": {
+   "ipa": "mɐsˈuːd",
+   "respelling": "muh-SOOD",
+   "source": "Dari مسعود [mæsˈuːd]",
+   "on_screen": false
+  },
+  "Karzai": {
+   "ipa": "kɐɾzˈaɪ",
+   "respelling": "kar-ZAI",
+   "source": "Pashto کرزی [karˈzaj]",
+   "on_screen": false
+  },
+  "Ashraf Ghani": {
+   "ipa": "ɐʃɾˈæf ɣɐnˈiː",
+   "respelling": "ush-RAF ghuh-NEE",
+   "source": "Pashto اشرف غني",
+   "on_screen": false
+  },
+  "palaw": {
+   "ipa": "pɐlˈɑːw",
+   "respelling": "puh-LAAW",
+   "source": "Dari پلو [paˈlaw]",
+   "on_screen": true
+  },
+  "mantu": {
+   "ipa": "mɐntˈuː",
+   "respelling": "mun-TOO",
+   "source": "Dari منتو",
+   "on_screen": true
+  },
+  "ashak": {
+   "ipa": "ɐʃˈæk",
+   "respelling": "uh-SHAK",
+   "source": "Dari آشک",
+   "on_screen": false
+  },
+  "bolani": {
+   "ipa": "boːlɑːnˈiː",
+   "respelling": "boh-laa-NEE",
+   "source": "Dari بولانی",
+   "on_screen": true
+  },
+  "tandoor": {
+   "ipa": "tɐndˈuːɾ",
+   "respelling": "tun-DOOR",
+   "source": "Dari تندور",
+   "on_screen": false
+  },
+  "chai": {
+   "ipa": "ʧˈɑːj",
+   "respelling": "CHAAY",
+   "source": "Dari چای [tʃɒːj]",
+   "on_screen": false
+  },
+  "sheer chai": {
+   "ipa": "ʃˈiːɾ ʧˈɑːj",
+   "respelling": "SHEER CHAAY",
+   "source": "Dari شیرچای",
+   "on_screen": false
+  },
+  "rubab": {
+   "ipa": "ɾʊbˈɑːb",
+   "respelling": "ru-BAAB",
+   "source": "Wikipedia, Dari رباب [ɾʊˈbɒːb]",
+   "on_screen": true
+  },
+  "ghazal": {
+   "ipa": "ɣɐzˈæl",
+   "respelling": "ghuh-ZAL",
+   "source": "Persian غزل [ɣæˈzæl]",
+   "on_screen": false
+  },
+  "Kharabat": {
+   "ipa": "xɐɾɑːbˈɑːt",
+   "respelling": "khuh-raa-BAAT",
+   "source": "Dari خرابات",
+   "on_screen": false
+  },
+  "Nowruz": {
+   "ipa": "nɐwɾˈoːz",
+   "respelling": "now-ROHZ",
+   "source": "Wikipedia, Dari نوروز [nawˈɾoːz]",
+   "on_screen": true
+  },
+  "haft mewa": {
+   "ipa": "hˈæft mewˈɑː",
+   "respelling": "HAFT meh-WAA",
+   "source": "Dari هفت میوه",
+   "on_screen": false
+  },
+  "gudiparan bazi": {
+   "ipa": "ɡʊdiːpɐɾˈɑːn bɑːzˈiː",
+   "respelling": "gu-dee-puh-RAAN baa-ZEE",
+   "source": "Dari گدی‌پران بازی",
+   "on_screen": false
+  },
+  "buzkashi": {
+   "ipa": "bʊzkɐʃˈiː",
+   "respelling": "booz-kuh-SHEE",
+   "source": "Wikipedia, Dari بزکشی [buzkaˈʃiː]",
+   "on_screen": true
+  },
+  "chapandaz": {
+   "ipa": "ʧɐpɐndˈɑːz",
+   "respelling": "chuh-pun-DAAZ",
+   "source": "Dari چاپانداز",
+   "on_screen": false
+  },
+  "attan": {
+   "ipa": "ɐtˈæn",
+   "respelling": "uh-TAN",
+   "source": "Pashto اتڼ [aˈtəɳ]",
+   "on_screen": true
+  },
+  "dhol": {
+   "ipa": "dˈoːl",
+   "respelling": "DOHL",
+   "source": "Pashto ډول",
+   "on_screen": false
+  },
+  "landay": {
+   "ipa": "lɐndˈaɪ",
+   "respelling": "lun-DAI",
+   "source": "Pashto لنډۍ [lanˈɖəj]",
+   "on_screen": true
+  },
+  "Rumi": {
+   "ipa": "ɾuːmˈiː",
+   "respelling": "roo-MEE",
+   "source": "Persian رومی [ɾuːˈmiː]",
+   "on_screen": false
+  },
+  "Mawlana Balkhi": {
+   "ipa": "mɐwlɑːnˈɑː bɐlxˈiː",
+   "respelling": "mow-laa-NAA bul-KHEE",
+   "source": "Dari مولانا بلخی",
+   "on_screen": false
+  },
+  "Rahman Baba": {
+   "ipa": "ɾɐhmˈɑːn bˈɑːbɑː",
+   "respelling": "ruh-MAAN BAA-baa",
+   "source": "Pashto رحمان بابا",
+   "on_screen": false
+  },
+  "Khushal Khan Khattak": {
+   "ipa": "xʊʃˈɑːl xˈɑːn xɐtˈæk",
+   "respelling": "khoo-SHAAL KHAAN khuh-TAK",
+   "source": "Pashto خوشحال خان خټک",
+   "on_screen": false
+  },
+  "khamak": {
+   "ipa": "xɐmˈæk",
+   "respelling": "khuh-MAK",
+   "source": "Dari/Pashto خامک",
+   "on_screen": false
+  },
+  "Sar-e Sang": {
+   "ipa": "sˈæɾe sˈæŋ",
+   "respelling": "SAR-eh SANG",
+   "source": "Dari سرسنگ",
+   "on_screen": false
+  },
+  "Qosh Tepa": {
+   "ipa": "kˈoːʃ tɛpˈɑː",
+   "respelling": "KOHSH teh-PAA",
+   "source": "Uzbek/Dari قوش‌تپه",
+   "on_screen": true
+  },
+  "Torkham": {
+   "ipa": "tʊɾxˈɑːm",
+   "respelling": "toor-KHAAM",
+   "source": "Pashto تورخم",
+   "on_screen": false
+  },
+  "Ka Faroshi": {
+   "ipa": "kˈɑː fɐɾoːʃˈiː",
+   "respelling": "KAA fuh-roh-SHEE",
+   "source": "Dari کاه‌فروشی",
+   "on_screen": false
+  },
+  "Kherqa Sharif": {
+   "ipa": "xɪɾkˈɑː ʃɐɾˈiːf",
+   "respelling": "khir-KAA shuh-REEF",
+   "source": "Dari/Pashto خرقه شریف",
+   "on_screen": false
+  },
+  "Urumqi": {
+   "ipa": "uɾʊmʧˈi",
+   "respelling": "oo-room-CHEE",
+   "source": "Uyghur ئۈرۈمچی [ʏrʏmtʃi]",
+   "on_screen": false
+  },
+  "Jalalabad": {
+   "ipa": "ʤˌælɐlɑːbˈɑːd",
+   "respelling": "ja-luh-laa-BAAD",
+   "source": "Pashto جلال اباد [dʒalɑlɑˈbɑd]",
+   "on_screen": false
+  },
+  "Timur": {
+   "ipa": "tiːmˈʊɾ",
+   "respelling": "tee-MOOR",
+   "source": "Persian تیمور [tiːˈmuːɾ]",
+   "on_screen": false
+  },
+  "Sulaiman": {
+   "ipa": "sʊlɛjmˈɑːn",
+   "respelling": "su-lay-MAAN",
+   "source": "Pashto سلیمان",
+   "on_screen": false
+  }
+ }
+}
