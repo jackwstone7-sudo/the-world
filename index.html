@@ -233,7 +233,7 @@ const factsCache = {};
 async function loadFacts(code){
   if (!code) return {};
   if (!(code in factsCache)) {
-    try { const r = await fetch(`facts/${code}.json`); factsCache[code] = r.ok ? await r.json() : {}; }
+    try { const r = await fetch(`facts-${code}.json`); factsCache[code] = r.ok ? await r.json() : {}; }
     catch { factsCache[code] = {}; }
   }
   return factsCache[code];
@@ -454,7 +454,7 @@ function drawMap(){
 
   // Countries with a finished page are shaded green.
   let doneSet = new Set();
-  fetch("facts/index.json").then(r => r.ok ? r.json() : []).catch(() => []).then(done => {
+  fetch("index.json").then(r => r.ok ? r.json() : []).catch(() => []).then(done => {
     const set = doneSet = new Set(done);
     countries.classed("done", f => set.has(f.properties.code));
     dots.classed("done", d => set.has(d.f.properties.code));
@@ -557,7 +557,7 @@ function drawMap(){
     zoomTo(focusBox(f), ms);
     if (!p.code) return;
     const [topo, facts] = await Promise.all([
-      fetch(`details/${p.code}.json`).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`details-${p.code}.json`).then(r => r.ok ? r.json() : null).catch(() => null),
       loadFacts(p.code)
     ]);
     if (!focus || focus.f !== f) return;   // moved on while loading
