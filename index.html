@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The World, One Country at a Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ocean:#dfe9ee; --land:#c9c2b2; --land-hover:#d9773e; --border:#f6f3ec;
+    --ink:#1f2a30; --muted:#6b7780; --paper:#fbf9f4; --line:#e6e1d6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--ocean);font-family:Inter,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+  header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:16px;
+    padding:12px 20px;background:rgba(251,249,244,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .brand{font-family:Fraunces,serif;font-weight:650;font-size:17px;white-space:nowrap}
+  .brand span{color:var(--muted);font-weight:500}
+  .readout{flex:1;display:flex;justify-content:center;align-items:center;gap:10px;min-height:30px}
+  .readout img{height:22px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  .readout .name{font-family:Fraunces,serif;font-size:22px;font-weight:650}
+  .readout .note{color:var(--muted);font-size:13.5px;max-width:420px}
+  .readout .hint{color:var(--muted);font-size:14px}
+  .spacer{width:220px}
+  @media (max-width:760px){.brand,.spacer{display:none}}
+  #map{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+  #map:active{cursor:grabbing}
+  .country{fill:var(--land);stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s}
+  .country.done{fill:#9fb38c}
+  .dot.done{fill:#9fb38c}
+  .country.hover,.country.done.hover{fill:var(--land-hover)}
+  .dot{fill:var(--land);stroke:#8e8676;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+  .dot.visible{opacity:1}
+  .dot{pointer-events:none}
+  .dot.hover{fill:var(--land-hover);stroke:#a3501f}
+  .sphere{fill:var(--ocean)}
+  .controls{position:fixed;right:18px;bottom:22px;z-index:5;display:flex;flex-direction:column;gap:6px}
+  .controls button{width:38px;height:38px;border:1px solid var(--line);background:var(--paper);border-radius:8px;
+    font-size:20px;line-height:1;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .controls button:hover{background:#fff}
+  .controls button.reset{font-size:13px;font-weight:600}
+  .controls button.random{font-size:19px;margin-top:6px}
+  .controls button.flip{font-size:18px;margin-top:6px}
+  .controls button.flip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .flipnote{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:5;font-size:13.5px;color:var(--ink);
+    background:rgba(251,249,244,.92);border:1px solid var(--line);padding:7px 14px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+  .flipnote.on{opacity:1}
+  .tip{position:fixed;left:18px;bottom:22px;z-index:5;font-size:12.5px;color:var(--muted);
+    background:rgba(251,249,244,.85);padding:6px 10px;border-radius:6px}
+  .loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px}
+
+  /* Country page */
+  .overlay{position:fixed;inset:0;z-index:10;background:rgba(20,28,32,.45);display:none;align-items:center;justify-content:center;padding:24px}
+  .overlay.open{display:flex}
+  .card{background:var(--paper);width:min(1000px,100%);height:min(780px,calc(100vh - 48px));display:flex;flex-direction:column;overflow:hidden;border-radius:14px;
+    box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .16s ease-out}
+  @keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+  .card-head{background:var(--paper);display:flex;flex:none;align-items:center;gap:14px;padding:22px 26px 16px;border-bottom:1px solid var(--line)}
+  .card-head img{height:34px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  .card-head h1{margin:0;font-family:Fraunces,serif;font-size:30px;font-weight:650}
+  .cnote{color:var(--muted);font-size:14px;margin-top:2px}
+  .close{border:0;background:none;font-size:28px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px}
+  .close:hover{background:#efebe2;color:var(--ink)}
+  .tabs{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+  .tab{border:0;background:none;padding:11px 14px 10px;font:500 14.5px Inter,system-ui,sans-serif;color:var(--muted);
+    cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--ink);border-bottom-color:var(--land-hover)}
+  .sections{padding:8px 26px 28px;line-height:1.6;flex:1;overflow:auto}
+  .facts{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+  .facts th{text-align:left;font-weight:600;color:var(--ink);width:34%;padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .facts td{padding:11px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+  .facts .empty{display:block;height:20px;border:1px dashed #d8d1c2;border-radius:5px}
+  .group{padding:16px 0;border-bottom:1px solid var(--line)}
+  .group:last-of-type{border-bottom:0}
+  .group-head{display:flex;align-items:baseline;gap:12px}
+  .group-head h2{margin:0 0 6px}
+  .share{color:var(--muted);font-size:14px;font-weight:600}
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:12px}
+  .photo{margin:0}
+  .photo img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:#eee;display:block}
+  .photo figcaption{font-size:13.5px;margin-top:6px;line-height:1.4}
+  .photo figcaption span{display:block;color:var(--muted)}
+  .photo figcaption small{display:block;color:#9a9488;font-size:11.5px;margin-top:2px}
+  .source{color:var(--muted);font-size:13px;margin-top:14px}
+  .people-empty{display:grid;gap:12px;margin-top:14px}
+  .people-empty .empty{display:block;height:90px;border:1px dashed #d8d1c2;border-radius:8px}
+  .places{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:14px;align-items:start}
+  .place{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .place img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#eee}
+  .place-body{padding:12px 14px 14px;font-size:14.5px}
+  .place-body h3{margin:2px 0 6px;font-family:Fraunces,serif;font-size:18px;font-weight:650}
+  .place-body p{margin:0 0 6px}
+  .ptype{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--land-hover)}
+  .place-body small{display:block;color:#9a9488;font-size:11.5px;margin-top:4px}
+  .ccat{padding:4px 0 14px;border-bottom:1px solid var(--line)}
+  .ccat:last-child{border-bottom:0}
+  .cempty{display:block;height:60px;border:1px dashed #d8d1c2;border-radius:8px;margin-top:4px}
+  .clink{display:inline-block;margin-top:2px;font-size:13.5px;font-weight:600;color:#a3501f;text-decoration:none}
+  .clink:hover{text-decoration:underline}
+  .hist-intro{margin:10px 0 6px;font-size:15px}
+  .timeline{list-style:none;margin:14px 0 0;padding:0 0 0 22px;border-left:2px solid #e3d9c8;position:relative}
+  .tl-item{position:relative;padding:0 0 22px 6px}
+  .tl-item::before{content:"";position:absolute;left:-30px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--land-hover);border:2px solid var(--paper)}
+  .tl-when{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:#a3501f;text-transform:uppercase}
+  .tl-body h3{margin:2px 0 6px;font-family:Fraunces,serif;font-size:18px;font-weight:650}
+  .tl-body p{margin:0 0 6px;font-size:14.5px}
+  .tl-body img{max-width:420px;width:100%;border-radius:8px;margin-top:6px;display:block}
+  .tl-body small{display:block;color:#9a9488;font-size:11.5px;margin-top:3px}
+  .vid-empty{aspect-ratio:16/9;max-height:100%;margin-top:14px;border:1px dashed #d8d1c2;border-radius:10px;background:#f4f1ea}
+  .map-empty{height:100%;min-height:360px;margin-top:14px;border:1px dashed #d8d1c2;border-radius:10px;background:#f4f1ea}
+  .sections h2{font-family:Fraunces,serif;font-size:19px;font-weight:650;margin:20px 0 8px}
+  .sec{padding:18px 0;border-bottom:1px solid var(--line)}
+  .sec:last-child{border-bottom:0}
+  .sec h2{margin:0 0 8px;font-family:Fraunces,serif;font-size:19px;font-weight:650}
+  .sec .body{color:var(--muted);font-size:15px;line-height:1.6;min-height:24px}
+  .sec .empty{display:block;height:24px;border:1px dashed #d8d1c2;border-radius:6px}
+
+  /* Deeper country map */
+  #map.focused .country{fill:#d9d4c8}
+  #map.focused .country.done{fill:#bccab0}
+  #map.focused .country.hover{fill:var(--land-hover)}
+  #map.focused .country.focus{fill:#f2ede1}
+  .region{fill:transparent;stroke:#fff;stroke-width:1.3;stroke-opacity:.95;vector-effect:non-scaling-stroke;transition:fill .12s}
+  .region:hover{fill:rgba(217,119,62,.13)}
+  .terrain{stroke:none;pointer-events:none}
+  .t-mountains{fill:#d6c6a4;opacity:.8}
+  .t-desert{fill:#f0d79b;opacity:.85}
+  .t-plateau{fill:#e2cda1;opacity:.75}
+  .t-valley{fill:#cddbab;opacity:.85}
+  .t-plain{fill:#dfe3c2;opacity:.6}
+  .ice{fill:#f8fbfd;stroke:#c3d9e3;stroke-width:.5;vector-effect:non-scaling-stroke;pointer-events:none}
+  .lake{fill:#bcd6e2;stroke:#9dbccb;stroke-width:.5;vector-effect:non-scaling-stroke;pointer-events:none}
+  .river{fill:none;stroke:#7fa9bd;stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:none}
+  .lbl{pointer-events:none}
+  .lbl text{font-family:Inter,system-ui,sans-serif;font-weight:500;fill:#2a343a;stroke:rgba(251,249,244,.92);paint-order:stroke;stroke-linejoin:round}
+  .lbl .sub{font-size:.85em;font-weight:400;fill:#8f8170}
+  .k-capital text{font-weight:700}
+  .k-city .mark{fill:#fff;stroke:#3a464d;stroke-width:1.2;vector-effect:non-scaling-stroke}
+  .k-capital .mark{fill:#a3501f;stroke:#fff;stroke-width:1.6;vector-effect:non-scaling-stroke}
+  .k-peak .mark{fill:#7a6248}
+  .k-peak text{fill:#5f4c38}
+  .k-mountains text{fill:#7a6248;font-weight:600}
+  .k-desert text{fill:#9a7426;font-weight:600}
+  .k-plateau text{fill:#8a6d3b;font-weight:600}
+  .k-valley text{fill:#5b7838;font-weight:600}
+  .k-plain text{fill:#6f7a4a;font-weight:600}
+  .k-ice text{fill:#4d8199;font-style:italic}
+  .k-water text{fill:#3f7f9c;font-style:italic}
+  .k-island text,.k-cape text{fill:#56636b;font-style:italic}
+  .chips{display:flex;gap:4px;flex-wrap:wrap;padding-left:9px;border-left:1px solid var(--line)}
+  .cbar .chip{padding:4px 10px;font-size:12.5px;border-radius:999px;color:var(--muted)}
+  .cbar .chip.on{background:#f6e6d9;color:#7a3c15;border-color:#ebcdb6}
+  .pin{fill:var(--land-hover);stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+  .cbar{position:fixed;top:66px;left:18px;z-index:6;display:none;align-items:center;flex-wrap:wrap;row-gap:6px;max-width:calc(100vw - 36px);gap:10px;padding:7px 9px;
+    background:rgba(251,249,244,.95);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .cbar.on{display:flex}
+  .cbar{z-index:12}
+  .bnote{font-size:12.5px;color:var(--muted);max-width:260px;line-height:1.25}
+  .bnote:empty{display:none}
+  .ctabs{display:flex;gap:2px;flex-wrap:wrap;padding-left:9px;border-left:1px solid var(--line)}
+  .cbar .ctabs button{border:0;background:none;padding:6px 11px;color:var(--muted);font-weight:500}
+  .cbar .ctabs button:hover{background:#f1ece2;color:var(--ink)}
+  .cbar .ctabs button.active{background:var(--ink);color:var(--paper)}
+  .cbar.page .chips{display:none}
+  .overlay.docked{align-items:flex-start;padding:var(--dock-top,120px) 18px 18px}
+  .overlay.docked .card{height:calc(100vh - var(--dock-top,120px) - 18px);width:min(1100px,100%)}
+  .overlay.docked .card-head,.overlay.docked #tabs{display:none}
+  .overlay.docked .sections{padding-top:14px}
+  .cbar img{height:20px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  .cbar strong{font-family:Fraunces,serif;font-size:17px;font-weight:650}
+  .cbar button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;font:500 13.5px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  .cbar button:hover{background:#f4f1ea}
+  .cbar button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">The World <span>· One Country at a Time</span></div>
+  <div class="readout" id="readout"><span class="hint">Hover over a country</span></div>
+  <div class="spacer"></div>
+</header>
+
+<svg id="map"></svg>
+<div class="loading" id="loading">Loading the world…</div>
+
+<div class="controls">
+  <button id="zin" title="Zoom in" aria-label="Zoom in">+</button>
+  <button id="zout" title="Zoom out" aria-label="Zoom out">−</button>
+  <button id="zreset" class="reset" title="Reset view" aria-label="Reset view">⟲</button>
+  <button id="random" class="random" title="Pick a random place" aria-label="Random country">🎲</button>
+  <button id="flip" class="flip" title="Flip the world (south up)" aria-label="Flip the world">⇅</button>
+</div>
+<div class="flipnote" id="flipnote">South-up view · there is no "up" in space — north-on-top is a convention, not a fact.</div>
+<div class="cbar" id="cbar">
+  <button id="back" title="Back to the whole world">← World</button>
+  <img id="bflag" alt=""><strong id="bname"></strong><span id="bnote" class="bnote"></span>
+  <div class="ctabs" id="ctabs"></div>
+</div>
+<div class="tip">Scroll or pinch to zoom · drag to move · click a country to explore it · zoom in to see dots for small nations</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="card-head">
+      <img id="cflag" alt="">
+      <div style="flex:1"><h1 id="cname"></h1><div id="cnote" class="cnote"></div></div>
+      <button class="close" id="close" aria-label="Close">×</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="sections" id="sections"></div>
+  </div>
+</div>
+
+<script>
+  // If anything fails, say so on screen instead of leaving a blank map.
+  window.addEventListener("error", e => {
+    const el = document.getElementById("loading");
+    if (el) el.textContent = "The map couldn't load (" + (e.message || "a script failed") + "). Try reloading the page.";
+  });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>window.d3 || document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>window.topojson || document.write('<script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"><\/script>')</script>
+<script>
+// ── Country pages ─────────────────────────────────────────────
+// Each country's content lives in its own file: facts/<CODE>.json (e.g. facts/DM.json) —
+// see renderPage below for its shape. Countries without a file show empty Map and Facts tabs.
+// facts/index.json lists the codes that have a page, so they're marked on the map.
+const factsCache = {};
+async function loadFacts(code){
+  if (!code) return {};
+  if (!(code in factsCache)) {
+    try { const r = await fetch(`facts/${code}.json`); factsCache[code] = r.ok ? await r.json() : {}; }
+    catch { factsCache[code] = {}; }
+  }
+  return factsCache[code];
+}
+
+// ── Map ───────────────────────────────────────────────────────
+const svg = d3.select("#map");
+let g, world;   // g: zoom/pan transform · world: rotation (north-up / south-up); rebuilt by drawMap()
+const readout = document.getElementById("readout");
+let FLAGS = {};
+let currentK = 1;
+const SMALL_AREA = 8;   // px² at default zoom — anything smaller also gets a dot
+
+function flagSrc(code){
+  return code && FLAGS[code] ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(FLAGS[code]) : null;
+}
+function showReadout(p){
+  const src = flagSrc(p.code);
+  readout.innerHTML = (src ? `<img src="${src}" alt="">` : "") + `<span class="name"></span><span class="note"></span>`;
+  readout.querySelector(".name").textContent = p.name;
+  readout.querySelector(".note").textContent = p.note || "";
+}
+function clearReadout(){
+  if (focus) return showReadout(focus.p);
+  readout.innerHTML = `<span class="hint">Hover over a country</span>`;
+}
+// A line in the readout for something inside the focused country (a region, a place pin).
+function showLine(name, p, sub){
+  const src = flagSrc(p.code);
+  readout.innerHTML = (src ? `<img src="${src}" alt="">` : "") + `<span class="name"></span><span class="note"></span>`;
+  readout.querySelector(".name").textContent = name;
+  readout.querySelector(".note").textContent = (sub ? sub + " · " : "") + p.name;
+}
+
+// The country currently zoomed into (null = whole world). enterCountry / exitCountry are set in drawMap.
+let focus = null, enterCountry = () => {}, exitCountry = () => {};
+const cbar = document.getElementById("cbar");
+function showBar(p){
+  const src = flagSrc(p.code), img = document.getElementById("bflag");
+  if (src) { img.src = src; img.style.display = ""; } else img.style.display = "none";
+  document.getElementById("bname").textContent = p.name;
+  document.getElementById("bnote").textContent = p.note || "";
+  // Show the tab row only once the country's file is known, so every tab (Video included) appears together.
+  const row = document.getElementById("ctabs");
+  row.innerHTML = ""; setActiveTab("Map");
+  const code = p.code;
+  const put = facts => {
+    if (!focus || focus.p.code !== code) return;
+    buildCountryTabs(tabTitles(facts)); setActiveTab("Map");
+  };
+  if (code && code in factsCache) put(factsCache[code]);
+  else loadFacts(code).then(put);
+  cbar.classList.add("on");
+}
+function tabTitles(facts){
+  facts = facts || {};
+  return [...PAGE_TABS, ...(facts.tabs || []).map(t => t.title), "Video"];
+}
+// The country bar's tabs: "Map" (the zoomed-in map) and the page's tabs. Clicking a page tab
+// shows that part of the page under the bar; clicking "Map" goes back to the map.
+const PAGE_TABS = ["Facts", "History", "Ethnic groups", "Places", "Culture"];
+function buildCountryTabs(titles){
+  const row = document.getElementById("ctabs"), active = row.querySelector(".active")?.textContent || "Map";
+  row.innerHTML = "";
+  for (const t of ["Map", ...titles]) {
+    const b = document.createElement("button");
+    b.textContent = t;
+    b.onclick = () => { if (!focus) return; t === "Map" ? closeCountry() : openCountry(focus.p, t); };
+    row.appendChild(b);
+  }
+  setActiveTab(active);
+}
+function setActiveTab(title){
+  document.querySelectorAll("#ctabs button").forEach(b => b.classList.toggle("active", b.textContent === title));
+  cbar.classList.toggle("page", title !== "Map");
+}
+function hideBar(){ cbar.classList.remove("on"); }
+document.getElementById("back").onclick = () => exitCountry();
+
+// Layer switches in the country bar (stay as set when moving between countries).
+const LAYER_NAMES = {terrain: "Land", water: "Water", cities: "Cities", peaks: "Peaks", regions: "Regions", places: "My places"};
+const hiddenLayers = new Set();
+let applyLayers = () => {};   // set in drawMap
+// (Layer switches removed at Jack's request, Nov 2026: every layer is always shown.)
+
+let TOPO = null;
+Promise.all([
+  fetch("countries.json").then(r => { if (!r.ok) throw new Error("countries.json " + r.status); return r.json(); }),
+  fetch("flags.json").then(r => r.ok ? r.json() : {})
+]).then(([topo, flags]) => {
+  FLAGS = flags; TOPO = topo;
+  whenSized(drawMap);
+}).catch(err => {
+  const el = document.getElementById("loading");
+  if (el) el.textContent = "The map data couldn't load (" + err.message + "). Try reloading the page.";
+});
+
+// The page can open before its frame has a real size (e.g. in a side panel), so wait for one,
+// and redraw the map whenever the window is resized.
+function whenSized(fn){
+  if (window.innerWidth >= 200 && window.innerHeight >= 200) fn();
+  else requestAnimationFrame(() => whenSized(fn));
+}
+let lastSize = "";
+window.addEventListener("resize", () => {
+  clearTimeout(window.__rz);
+  window.__rz = setTimeout(() => { if (TOPO) whenSized(drawMap); }, 200);
+});
+
+function drawMap(){
+  const size = window.innerWidth + "x" + window.innerHeight;
+  if (size === lastSize) return;
+  lastSize = size;
+  const loading = document.getElementById("loading");
+  if (loading) loading.remove();
+  svg.on(".zoom", null).on("pointermove", null).on("pointerleave", null).on("click", null);
+  svg.selectAll("*").remove();
+  g = svg.append("g"); world = g.append("g");
+  currentK = 1;
+  document.getElementById("flip").classList.remove("on");
+  document.getElementById("flipnote").classList.remove("on");
+  const topo = TOPO;
+  const features = topojson.feature(topo, topo.objects.countries).features;
+
+  const W = window.innerWidth, H = window.innerHeight;
+  svg.attr("viewBox", [0, 0, W, H]);
+  const projection = d3.geoNaturalEarth1().fitExtent([[10, 60], [W - 10, H - 10]], {type: "Sphere"});
+  const path = d3.geoPath(projection);
+
+  world.append("path").attr("class", "sphere").attr("d", path({type: "Sphere"}));
+
+  const countries = world.selectAll(".country").data(features).join("path")
+    .attr("class", "country").attr("d", path);
+  // Detail layer for the zoomed-in country (regions, lakes, rivers, cities, place pins).
+  const detail = world.append("g").attr("class", "detail");
+  let fitK = 1;   // the zoom level that fits the focused country on screen
+
+  // Tiny countries get a clickable dot at their largest piece's centre.
+  const small = features.filter(f => path.area(f) < SMALL_AREA && f.properties.name !== "Siachen Glacier").map(f => {
+    let geom = f.geometry, pt;
+    if (geom.type === "MultiPolygon") {
+      const biggest = geom.coordinates
+        .map(c => ({type: "Polygon", coordinates: c}))
+        .sort((a, b) => d3.geoArea(b) - d3.geoArea(a))[0];
+      pt = path.centroid(biggest);
+    } else pt = path.centroid(f);
+    return {f, x: pt[0], y: pt[1]};
+  }).filter(d => isFinite(d.x));
+  // Rule: every place with its own ISO country code that is too small to appear
+  // in the map data gets an always-visible dot. Places with several islands get one dot per island.
+  const EXTRA = [
+    {name: "Tuvalu", code: "TV", pts: [[179.19, -8.52]]},
+    {name: "Gibraltar", code: "GI", note: "British Overseas Territory · also claimed by Spain", pts: [[-5.35, 36.14]]},
+    {name: "Bouvet Island", code: "BV", note: "Uninhabited dependency of Norway", pts: [[3.36, -54.42]]},
+    {name: "U.S. Minor Outlying Islands", code: "UM",
+     note: "Uninhabited U.S. islands · Navassa Island is also claimed by Haiti",
+     pts: [[166.65, 19.28], [-177.37, 28.21], [-169.53, 16.73], [-176.48, 0.19], [-176.62, 0.81],
+           [-160.02, -0.37], [-162.08, 5.88], [-162.40, 6.40], [-75.02, 18.40]]}
+  ];
+  for (const c of EXTRA) {
+    const f = {properties: {name: c.name, code: c.code, note: c.note}};
+    for (const [lon, lat] of c.pts) {
+      const [x, y] = projection([lon, lat]);
+      small.push({f, x, y, always: true});
+    }
+  }
+
+  const dots = world.selectAll(".dot").data(small).join("circle")
+    .attr("class", d => d.always ? "dot always" : "dot").attr("cx", d => d.x).attr("cy", d => d.y).attr("r", 3.2);
+
+  // Dots appear only once zoomed in (SHOW_DOTS_AT), and disappear again once zoomed in
+  // far enough to see the islands themselves (except places with no shape at all).
+  const SHOW_DOTS_AT = 3, HIDE_DOTS_AT = 25;
+  function updateDots(){
+    const vis = d => currentK >= SHOW_DOTS_AT && (d.always || currentK < HIDE_DOTS_AT);
+    dots.classed("visible", vis);
+  }
+  updateDots();
+
+  function hoverOn(f){
+    countries.classed("hover", d => d === f);
+    dots.classed("hover", d => d.f === f);
+    showReadout(f.properties);
+  }
+  function hoverOff(){ countries.classed("hover", false); dots.classed("hover", false); clearReadout(); }
+
+  // Dots: whichever visible dot is nearest the pointer (within hitRadius() screen pixels)
+  // wins — so you don't have to land exactly on a tiny dot, and close neighbours don't overlap.
+  // Leeway grows as you zoom in (there's more empty space between islands):
+  // 11px at the zoom where dots appear, up to 32px when zoomed far in.
+  const hitRadius = () => Math.min(32, Math.max(11, 11 * Math.sqrt(currentK / SHOW_DOTS_AT)));
+  let nearDot = null;
+  function nearestDot(e){
+    const [mx, my] = d3.pointer(e, world.node());
+    let best = null, bestD = hitRadius() / currentK;
+    dots.each(function(d){
+      if (!this.classList.contains("visible")) return;
+      const dist = Math.hypot(d.x - mx, d.y - my);
+      if (dist < bestD) { bestD = dist; best = d; }
+    });
+    return best;
+  }
+  let hoveredCountry = null;
+  svg.on("pointermove", e => {
+    const d = nearestDot(e);
+    if (d) { if (d !== nearDot) { nearDot = d; hoverOn(d.f); svg.style("cursor", "pointer"); } }
+    else if (nearDot) { nearDot = null; svg.style("cursor", null); hoveredCountry ? hoverOn(hoveredCountry) : hoverOff(); }
+  }).on("pointerleave", () => { nearDot = null; hoverOff(); });
+
+  countries.on("mouseenter", (e, f) => { hoveredCountry = f; if (!nearDot) hoverOn(f); })
+           .on("mouseleave", () => { hoveredCountry = null; if (!nearDot) hoverOff(); });
+  // Clicking a country zooms into its detailed map (the page itself opens from the bar's "Open page").
+  svg.on("click", e => {
+    const d = nearestDot(e);
+    if (d) { if (!focus || focus.f !== d.f) enterCountry(d.f.properties, d.f); }
+    else if (hoveredCountry && (!focus || focus.f !== hoveredCountry)) enterCountry(hoveredCountry.properties, hoveredCountry);
+  });
+
+  // Countries with a finished page are shaded green.
+  let doneSet = new Set();
+  fetch("facts/index.json").then(r => r.ok ? r.json() : []).catch(() => []).then(done => {
+    const set = doneSet = new Set(done);
+    countries.classed("done", f => set.has(f.properties.code));
+    dots.classed("done", d => set.has(d.f.properties.code));
+  });
+
+  // Zoom & pan
+  const zoom = d3.zoom().scaleExtent([1, 4000])
+    .translateExtent([[0, 0], [W, H]])
+    .on("zoom", e => {
+      currentK = e.transform.k;
+      g.attr("transform", e.transform);
+      // keep dots a constant on-screen size
+      dots.attr("r", 3.4 / currentK);
+      updateDots();
+      updateDetail();
+    });
+  svg.call(zoom).on("dblclick.zoom", null);
+  document.getElementById("zin").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 2);
+  document.getElementById("zout").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 0.5);
+  // Flip the world: rotate the whole map 180° around its centre (a south-up map).
+  let flipped = false;
+  const [[bx0, by0], [bx1, by1]] = path.bounds({type: "Sphere"});
+  const CX = (bx0 + bx1) / 2, CY = (by0 + by1) / 2;   // centre of the drawn globe, so it stays clear of the header
+  const flipBtn = document.getElementById("flip");
+  flipBtn.onclick = () => {
+    flipped = !flipped;
+    const from = flipped ? 0 : 180, to = flipped ? 180 : 360;
+    world.transition().duration(900).ease(d3.easeCubicInOut)
+      .attrTween("transform", () => t => `rotate(${from + (to - from) * t}, ${CX}, ${CY})`)
+      .on("end", () => { world.attr("transform", flipped ? `rotate(180, ${CX}, ${CY})` : null); updateDetail(); });
+    flipBtn.classList.toggle("on", flipped);
+    flipBtn.title = flipped ? "Turn the world back (north up)" : "Flip the world (south up)";
+    document.getElementById("flipnote").classList.toggle("on", flipped);
+  };
+  document.getElementById("zreset").onclick = () => svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
+
+  // Random place: a pure randomizer over all 255 places (done or not), then fly to it.
+  const candidates = [];
+  countries.each(f => candidates.push({props: f.properties, f, b: path.bounds(f)}));
+  const seenDot = new Set();
+  dots.each(d => { if (d.always && !seenDot.has(d.f)) { seenDot.add(d.f); candidates.push({props: d.f.properties, f: d.f, b: [[d.x, d.y], [d.x, d.y]]}); } });
+  document.getElementById("random").onclick = () => {
+    const pool = candidates;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    closeCountry();
+    enterCountry(pick.props, pick.f, 1400);
+  };
+
+  // ── Deeper country map ──────────────────────────────────────
+  // Clicking a country zooms the world map into it and draws its detail layer. The same code
+  // runs for every country; only the data changes:
+  //   details/<CODE>.json — TopoJSON with regions, lakes, rivers, cities (Natural Earth 1:10m,
+  //                         built by the same script for every country)
+  //   facts/<CODE>.json   — Places with lat/lon become pins (click one to open the Places tab)
+  // Countries without a details file still zoom in; they just show the outline.
+  function focusBox(f){
+    if (!f.geometry) {   // places drawn only as dots
+      const d = small.find(s => s.f === f);
+      return [[d.x - 0.3, d.y - 0.3], [d.x + 0.3, d.y + 0.3]];
+    }
+    // Fit to the main landmass plus nearby pieces, so far-off islands (e.g. Easter Island)
+    // don't shrink the country to a sliver. They're still drawn: pan or zoom out to see them.
+    const polys = f.geometry.type === "MultiPolygon"
+      ? f.geometry.coordinates.map(c => ({type: "Polygon", coordinates: c})) : [f.geometry];
+    const parts = polys.map(p => ({b: path.bounds(p), a: path.area(p)})).sort((a, b) => b.a - a.a);
+    const [[mx0, my0], [mx1, my1]] = parts[0].b;
+    // Gap a piece may sit from the box: half the main piece's size, but at least ~1.5° so
+    // small-island countries (Bahamas, Cape Verde, Comoros) keep all their islands.
+    const pad = Math.max(Math.max(mx1 - mx0, my1 - my0) * 0.5, projection.scale() * 1.5 * Math.PI / 180);
+    // Pieces join if they're near the box so far, and the box grows as they join, so an
+    // island chain (the Bahamas) is followed island by island; a far-off island still isn't reached.
+    let x0 = mx0, y0 = my0, x1 = mx1, y1 = my1, rest = parts.slice(1), added = true;
+    while (added) {
+      added = false;
+      rest = rest.filter(({b: [[a0, b0], [a1, b1]]}) => {
+        if (a1 > x0 - pad && a0 < x1 + pad && b1 > y0 - pad && b0 < y1 + pad) {
+          x0 = Math.min(x0, a0); y0 = Math.min(y0, b0); x1 = Math.max(x1, a1); y1 = Math.max(y1, b1);
+          added = true; return false;
+        }
+        return true;
+      });
+    }
+    return [[x0, y0], [x1, y1]];
+  }
+  function zoomTo([[x0, y0], [x1, y1]], ms){
+    if (flipped) [[x0, y0], [x1, y1]] = [[2 * CX - x1, 2 * CY - y1], [2 * CX - x0, 2 * CY - y0]];
+    const w = Math.max(x1 - x0, 0.5), h = Math.max(y1 - y0, 0.5);
+    const k = fitK = Math.max(1, Math.min(4000, 0.85 / Math.max(w / W, h / (H - 130))));
+    const t = d3.zoomIdentity.translate(W / 2, (H + 100) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    if (ms) svg.transition().duration(ms).ease(d3.easeCubicInOut).call(zoom.transform, t);
+    else svg.call(zoom.transform, t);
+  }
+  enterCountry = async (p, f, ms = 1100) => {
+    focus = {p, f};
+    hoveredCountry = null; nearDot = null;
+    svg.classed("focused", true);
+    countries.classed("focus", d => d === f);
+    detail.selectAll("*").remove();
+    showBar(p); showReadout(p);
+    zoomTo(focusBox(f), ms);
+    if (!p.code) return;
+    const [topo, facts] = await Promise.all([
+      fetch(`details/${p.code}.json`).then(r => r.ok ? r.json() : null).catch(() => null),
+      loadFacts(p.code)
+    ]);
+    if (!focus || focus.f !== f) return;   // moved on while loading
+
+    drawDetail(p, topo, facts);
+  };
+  exitCountry = () => {
+    closeCountry();
+    focus = null;
+    svg.classed("focused", false);
+    countries.classed("focus", false);
+    detail.selectAll("*").remove();
+    hideBar(); clearReadout();
+    svg.transition().duration(900).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity);
+  };
+  document.getElementById("zreset").onclick = () => focus ? exitCountry()
+    : svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
+
+  // Every name on the country map (cities, peaks, mountains, deserts, seas…) is a label item.
+  // updateDetail places them most-important first and skips any that would overlap one already placed.
+  let detailItems = [];
+  const LABEL_SIZE = {capital: 13.5, city: 11.5, peak: 10.5, water: 11, island: 10.5, cape: 10.5,
+                      mountains: 12, desert: 12, plateau: 11, valley: 11, plain: 11, ice: 10.5};
+  const UPPER = new Set(["mountains", "desert", "plateau", "valley", "plain"]);   // written in spaced capitals
+  function drawDetail(p, topo, facts){
+    detail.selectAll("*").remove();
+    detailItems = [];
+    const group = name => detail.append("g").attr("class", "layer-" + name);
+    if (topo) {
+      const layer = name => topo.objects[name] ? topojson.feature(topo, topo.objects[name]).features : [];
+      const ORDER = {plain: 0, valley: 1, plateau: 2, desert: 3, mountains: 4};
+      group("terrain").selectAll("path")
+        .data(layer("terrain").sort((a, b) => ORDER[a.properties.kind] - ORDER[b.properties.kind]))
+        .join("path").attr("class", d => "terrain t-" + d.properties.kind).attr("d", path);
+      group("terrain").selectAll("path").data(layer("ice")).join("path").attr("class", "ice").attr("d", path);
+      group("water").selectAll("path").data(layer("lakes")).join("path").attr("class", "lake").attr("d", path);
+      group("water").selectAll("path").data(layer("rivers")).join("path").attr("class", "river").attr("d", path);
+      group("regions").selectAll("path").data(layer("regions")).join("path")
+        .attr("class", "region").attr("d", path)
+        .on("mouseenter", (e, r) => { if (!nearDot) showLine(r.properties.name, p, "Region"); })
+        .on("mouseleave", () => { if (!nearDot) showReadout(p); });
+
+      const at = f => projection(f.geometry.coordinates);
+      // `from`: how far past the fitted zoom you must zoom before the label is allowed (0 = always)
+      layer("cities").filter(c => c.properties.cap || c.properties.pop >= 20000 || c.properties.tier)
+        .sort((a, b) => b.properties.cap - a.properties.cap || (a.properties.tier || 0) - (b.properties.tier || 0)
+          || b.properties.pop - a.properties.pop)
+        .forEach((c, i) => { const tier = c.properties.tier;   // tier: small towns added where a country has few cities
+          detailItems.push({layer: "cities", kind: c.properties.cap ? "capital" : "city",
+          text: c.properties.name, at: at(c), marker: true,
+          prio: c.properties.cap ? 0 : tier ? 5 + tier + i * 0.05 : 3 + i * 0.4,
+          from: c.properties.cap ? 0 : tier ? [0, 0, 1.8, 3.5][tier] : i < 8 ? 0 : i < 25 ? 1.8 : 3.5}); });
+      layer("peaks").forEach(c => { const e = c.properties.elev || 0;
+        detailItems.push({layer: "peaks", kind: "peak", text: c.properties.name,
+          sub: e ? d3.format(",")(e) + " m" : "", at: at(c), marker: true,
+          prio: 4 + (7000 - e) / 1000, from: e >= 6000 ? 1 : 1.8}); });
+      layer("labels").forEach(c => { const {name, kind, rank} = c.properties;
+        detailItems.push({layer: kind === "water" ? "water" : "terrain", kind, text: name, at: at(c), marker: false,
+          prio: rank + (kind === "water" ? 2.5 : kind === "island" || kind === "cape" ? 2 : 1),
+          from: rank <= 3 ? 0 : rank <= 4 ? 1.4 : rank <= 6 ? 2.5 : 4}); });
+    }
+    detailItems = detailItems.filter(it => it.at && isFinite(it.at[0])).sort((a, b) => a.prio - b.prio);
+    const lg = detail.append("g");
+    for (const it of detailItems) {
+      it.g = lg.append("g").attr("class", `lbl k-${it.kind}`);
+      if (it.marker) it.mark = it.kind === "peak" ? it.g.append("path").attr("class", "mark")
+        : it.g.append("circle").attr("class", "mark").attr("cx", it.at[0]).attr("cy", it.at[1]);
+      it.t = it.g.append("text");
+      it.t.append("tspan").text(UPPER.has(it.kind) ? it.text.toUpperCase() : it.text);
+      if (it.sub) it.t.append("tspan").attr("class", "sub").text(" " + it.sub);
+      it.len = it.text.length + (it.sub ? it.sub.length * 0.85 + 1 : 0);
+    }
+
+    const pins = ((facts && facts.places) || []).filter(pl => isFinite(pl.lat) && isFinite(pl.lon))
+      .map(pl => { const [x, y] = projection([pl.lon, pl.lat]); return {...pl, x, y}; });
+    group("places").selectAll("circle").data(pins).join("circle").attr("class", "pin")
+      .attr("cx", d => d.x).attr("cy", d => d.y)
+      .on("mouseenter", (e, d) => showLine(d.name, p, d.type))
+      .on("mouseleave", () => showReadout(p))
+      .on("click", e => { e.stopPropagation(); openCountry(p, "Places"); });
+    applyLayers();
+  }
+  applyLayers = () => {
+    for (const l of Object.keys(LAYER_NAMES)) detail.selectAll(".layer-" + l).style("display", hiddenLayers.has(l) ? "none" : null);
+    updateDetail();
+  };
+  // Place labels without overlaps, and keep marks and text the same size on screen at any zoom.
+  function updateDetail(){
+    const k = currentK, placed = [];
+    const free = b => !placed.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+    detail.selectAll(".pin").attr("r", 5.5 / k);
+    for (const it of detailItems) {
+      let spot = null;
+      if (!hiddenLayers.has(it.layer) && k >= fitK * it.from) {
+        const fs = LABEL_SIZE[it.kind] || 11, h = fs * 1.25;
+        const w = it.len * fs * (UPPER.has(it.kind) ? 0.8 : 0.57);
+        const X = it.at[0] * k, Y = it.at[1] * k;   // screen-scale position
+        const dot = it.marker ? {x0: X - 4, y0: Y - 4, x1: X + 4, y1: Y + 4} : null;
+        const tries = it.marker
+          ? [[X + 7, Y - h / 2], [X - 7 - w, Y - h / 2], [X - w / 2, Y - h - 5], [X - w / 2, Y + 5]]
+          : [[X - w / 2, Y - h / 2]];
+        if (!dot || free(dot)) for (const [x, y] of tries) {
+          const b = {x0: x - 3, y0: y - 1, x1: x + w + 3, y1: y + h + 1};
+          if (free(b)) { spot = {x, y, fs, h}; placed.push(b); if (dot) placed.push(dot); break; }
+        }
+      }
+      it.g.style("display", spot ? null : "none");
+      if (!spot) continue;
+      it.t.attr("x", spot.x / k).attr("y", (spot.y + spot.h * 0.78) / k)
+        .style("font-size", spot.fs / k + "px").style("stroke-width", 3 / k + "px")
+        .style("letter-spacing", UPPER.has(it.kind) ? 0.16 * spot.fs / k + "px" : null);
+      if (it.kind === "peak") {
+        const s = 4.5 / k, [x, y] = it.at;
+        it.mark.attr("d", `M${x},${y - s}L${x + s},${y + s * 0.8}L${x - s},${y + s * 0.8}Z`);
+      } else if (it.mark) it.mark.attr("r", (it.kind === "capital" ? 4.2 : 2.8) / k);
+      // keep words upright when the world is flipped south-up
+      it.g.attr("transform", flipped ? `rotate(180, ${it.at[0]}, ${it.at[1]})` : null);
+    }
+  }
+
+  // After a resize the map is redrawn; zoom straight back into the country we were in.
+  if (focus) {
+    const nf = features.find(x => x.properties.name === focus.p.name);
+    if (nf) enterCountry(nf.properties, nf, 0); else { focus = null; hideBar(); }
+  }
+}
+
+// ── Country pop-up page ───────────────────────────────────────
+const overlay = document.getElementById("overlay");
+function openCountry(p, tab){
+  tab = tab || "Facts";
+  const src = flagSrc(p.code);
+  const img = document.getElementById("cflag");
+  if (src) { img.src = src; img.style.display = ""; } else img.style.display = "none";
+  document.getElementById("cname").textContent = p.name;
+  document.getElementById("cnote").textContent = p.note || "";
+  // Dock the page under the country bar (its tabs live in the bar).
+  overlay.classList.toggle("docked", cbar.classList.contains("on"));
+  overlay.style.setProperty("--dock-top", (cbar.getBoundingClientRect().bottom + 10) + "px");
+  const code = p.code;
+  const fresh = overlay.dataset.code !== code || !overlay.classList.contains("open");
+  overlay.dataset.code = code;
+  overlay.classList.add("open");
+  setActiveTab(tab);
+  if (fresh) renderPage({}, tab);
+  loadFacts(code).then(facts => { if (overlay.dataset.code === code) renderPage(facts, tab); });
+}
+// A country page is a set of tabs:
+//   (The country's detailed map isn't a tab: clicking a country zooms the world map into it — see drawDetail.)
+//   1. (removed — was "Map")
+//   2. "Facts" — the basic facts below, shown for every country (blank until filled in)
+//   3. "Ethnic groups" — the country's ethnic groups (as its own census records them), each with its
+//      share, a short note on its history, and everyday-life photos (caption describes the scene;
+//      a person's name is optional)
+//   4. "Places" — notable places: markets, parks, lakes, landmarks, neighbourhoods… each with an
+//      optional photo, a type label and a description (lat/lon stored for future pins on the Map tab)
+//   5. "Culture" — food, music, festivals, sport, arts… grouped by category, each item a card
+//      (optional photo, description, and an outside link, e.g. to listen to a song)
+//   6+ any further tabs from the country's file
+// File shape:
+// { "map": "<…SVG…>",
+//   "facts": { "Capital": "Roseau", … },
+//   "people": { "intro": "<p>…</p>", "source": "2011 census",
+//               "groups": [ { "name": "…", "share": "…%", "note": "<p>…</p>",
+//                             "photos": [ { "src": "facts/DM/photo.jpg", "caption": "Market day in Roseau",
+//                                           "person": "(optional name)", "credit": "Photographer · CC BY-SA 4.0" } ] } ] },
+//   "places": [ { "name": "Roseau Market", "type": "Market", "note": "<p>…</p>",
+//                 "photo": "facts/DM/market.jpg", "credit": "Photographer · license", "lat": 15.30, "lon": -61.39 } ],
+//   "culture": [ { "category": "Food", "items": [ { "name": "…", "note": "<p>…</p>", "photo": "facts/XX/dish.jpg",
+//                  "credit": "Photographer · license", "link": "https://…", "linkText": "Listen" } ] } ],
+//   "tabs": [ { "title": "…", "html": "…" } ] }
+const FACT_FIELDS = [
+  "Capital", "Largest city", "Official language(s)", "Population", "Area",
+  "GDP per person", "Main exports", "Currency", "Government", "Head of state", "Head of government",
+  "Independence", "Time zone"
+];
+function factsTable(values = {}){
+  const fields = [...FACT_FIELDS, ...Object.keys(values).filter(k => !FACT_FIELDS.includes(k))];
+  return `<table class="facts">${fields.map(f =>
+    `<tr><th>${f}</th><td>${values[f] || '<span class="empty"></span>'}</td></tr>`).join("")}</table>`;
+}
+function esc(t){ return String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function peopleTab(people){
+  if (!people || !people.groups) return '<div class="people-empty"><span class="empty"></span><span class="empty"></span><span class="empty"></span></div>';
+  return (people.intro || "") + people.groups.map(g => `
+    <section class="group">
+      <div class="group-head"><h2>${esc(g.name)}</h2>${g.share ? `<span class="share">${esc(g.share)}</span>` : ""}</div>
+      ${g.note || ""}
+      ${(g.photos || []).length ? `<div class="photos">${g.photos.map(ph => `
+        <figure class="photo">
+          <img src="${esc(ph.src)}" alt="${esc(ph.caption || ph.person)}" loading="lazy">
+          <figcaption>${ph.caption ? `<strong>${esc(ph.caption)}</strong>` : ""}${ph.person ? `<span>${esc(ph.person)}</span>` : ""}
+            ${ph.credit ? `<small>Photo: ${esc(ph.credit)}</small>` : ""}</figcaption>
+        </figure>`).join("")}</div>` : ""}
+    </section>`).join("") + (people.source ? `<p class="source">Source: ${esc(people.source)}</p>` : "");
+}
+// History tab: an optional overview, then a timeline of key moments in order.
+// { "history": { "intro": "<p>…</p>", "events": [ { "when": "1493", "title": "…", "note": "<p>…</p>",
+//                "photo": "facts/XX/x.jpg", "credit": "Photographer · license" } ] } }
+function historyTab(history){
+  if (!history || (!history.intro && !(history.events || []).length))
+    return '<div class="people-empty"><span class="empty"></span><span class="empty"></span><span class="empty"></span></div>';
+  return (history.intro ? `<div class="hist-intro">${history.intro}</div>` : "") +
+    `<ol class="timeline">${(history.events || []).map(ev => `
+      <li class="tl-item">
+        <div class="tl-when">${esc(ev.when)}</div>
+        <div class="tl-body">
+          <h3>${esc(ev.title)}</h3>
+          ${ev.note || ""}
+          ${ev.photo ? `<img src="${esc(ev.photo)}" alt="${esc(ev.title)}" loading="lazy">` : ""}
+          ${ev.credit ? `<small>Photo: ${esc(ev.credit)}</small>` : ""}
+        </div>
+      </li>`).join("")}</ol>`;
+}
+// Video tab: on every country, always last. The review video comes from the country's file:
+// { "video": { "src": "facts/XX/review.mp4", "title": "…", "note": "…" } }. Until it's made, an empty placeholder.
+function videoTab(v){
+  if (!v || !v.src) return '<div class="vid-empty"></div>';
+  return `<div class="vid">${v.title ? `<h2>${esc(v.title)}</h2>` : ""}${v.note ? `<p class="vnote">${esc(v.note)}</p>` : ""}
+    <video controls preload="metadata" playsinline src="${esc(v.src)}" style="width:100%;border-radius:10px;background:#000;display:block"></video></div>`;
+}
+function placesTab(places){
+  if (!places || !places.length) return '<div class="people-empty"><span class="empty"></span><span class="empty"></span><span class="empty"></span></div>';
+  return `<div class="places">${places.map(pl => `
+    <article class="place">
+      ${pl.photo ? `<img src="${esc(pl.photo)}" alt="${esc(pl.name)}" loading="lazy">` : ""}
+      <div class="place-body">
+        ${pl.type ? `<span class="ptype">${esc(pl.type)}</span>` : ""}
+        <h3>${esc(pl.name)}</h3>
+        ${pl.note || ""}
+        ${pl.credit ? `<small>Photo: ${esc(pl.credit)}</small>` : ""}
+      </div>
+    </article>`).join("")}</div>`;
+}
+// Categories shown (empty) for every country until filled in; a country's file can add others.
+const CULTURE_CATEGORIES = ["Food", "Music", "Festivals & holidays", "Sport", "Arts & literature"];
+function cultureTab(culture){
+  const byCat = {};
+  (culture || []).forEach(c => byCat[c.category] = c.items || []);
+  const cats = [...CULTURE_CATEGORIES, ...Object.keys(byCat).filter(c => !CULTURE_CATEGORIES.includes(c))];
+  return cats.map(cat => {
+    const items = byCat[cat] || [];
+    return `<section class="ccat"><h2>${esc(cat)}</h2>${items.length ? `<div class="places">${items.map(it => `
+      <article class="place">
+        ${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(it.name)}" loading="lazy">` : ""}
+        <div class="place-body">
+          <h3>${esc(it.name)}</h3>
+          ${it.note || ""}
+          ${it.link ? `<a class="clink" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.linkText || "Learn more")} ↗</a>` : ""}
+          ${it.credit ? `<small>Photo: ${esc(it.credit)}</small>` : ""}
+        </div>
+      </article>`).join("")}</div>` : '<span class="empty cempty"></span>'}</section>`;
+  }).join("");
+}
+function renderPage(facts, open){
+  const tabs = [
+    {title: "Facts", html: factsTable(facts.facts)},
+    {title: "History", html: historyTab(facts.history)},
+    {title: "Ethnic groups", html: peopleTab(facts.people)},
+    {title: "Places", html: placesTab(facts.places)},
+    {title: "Culture", html: cultureTab(facts.culture)},
+    ...(facts.tabs || []),
+    {title: "Video", html: videoTab(facts.video)}
+  ];
+  const bar = document.getElementById("tabs"), body = document.getElementById("sections");
+  if (cbar.classList.contains("on")) { buildCountryTabs(tabs.map(t => t.title)); setActiveTab(open || "Facts"); }
+  bar.innerHTML = "";
+  tabs.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "tab"; b.textContent = t.title;
+    b.onclick = () => {
+      bar.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); body.innerHTML = t.html || ""; body.scrollTop = 0;
+    };
+    bar.appendChild(b);
+    if (i === Math.max(0, tabs.findIndex(x => x.title === open))) b.click();
+  });
+}
+function closeCountry(){ overlay.classList.remove("open"); setActiveTab("Map"); }
+document.getElementById("close").onclick = closeCountry;
+overlay.addEventListener("click", e => { if (e.target === overlay) closeCountry(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCountry(); });
+</script>
+</body>
+</html>
